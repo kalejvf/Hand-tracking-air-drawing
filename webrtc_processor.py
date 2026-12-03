@@ -16,12 +16,7 @@ VALID_GESTURES = {"indice", "victoria", "palma", "puño"}
 
 class HandProcessor(VideoProcessorBase):
     def __init__(self):
-        self.tracker = HandTracker(
-            max_num_hands=1,
-            model_complexity=0,
-            min_detection_confidence=0.5,
-            min_tracking_confidence=0.5,
-        )
+        self.tracker = HandTracker()
         self.canvas = DrawingCanvas()
         self._lock = threading.Lock()
         self._last_time = time.perf_counter()
@@ -79,10 +74,18 @@ class HandProcessor(VideoProcessorBase):
     def recv(self, frame: av.VideoFrame) -> av.VideoFrame:
         img = frame.to_ndarray(format="bgr24")
         img = cv2.flip(img, 1)
-        height, width = img.shape[:2]
         fps = self._update_fps()
 
-        landmarks = self.tracker.process_frame(img)
+        frame_drawn, raw_landmarks = self.tracker.process_frame(img)
+        if frame_drawn is not None:
+            img = frame_drawn
+
+        height, width = img.shape[:2]
+
+        landmarks = None
+        if raw_landmarks is not None:
+            landmarks = [(lm.x, lm.y, lm.z) for lm in raw_landmarks]
+
         raw_gesture = detect_gesture(landmarks) if landmarks is not None else "desconocido"
         has_valid_gesture = raw_gesture in VALID_GESTURES
         gesture = raw_gesture if has_valid_gesture else "NINGUNO"
