@@ -9,9 +9,9 @@ st.title("Dibujo en el Aire con Seguimiento de Mano")
 st.markdown(
     """
     **Instrucciones:**
-    1. Pulsa **INICIAR** para activar la cámara y comenzar a procesar el video.
-    2. Usa los controles de color y grosor del pincel para configurar el trazo.
-    3. Pulsa **Limpiar lienzo** para borrar el dibujo sin cortar la transmisión.
+1. Pulsa **INICIAR** para activar la cámara y comenzar a procesar el video.
+2. Usa los controles de color y grosor del pincel para configurar el trazo.
+3. Pulsa **Limpiar lienzo** para borrar el dibujo sin cortar la transmisión.
     """
 )
 
@@ -36,10 +36,12 @@ with col_video:
         key="air-drawing-stream",
         video_processor_factory=HandProcessor,
         rtc_configuration={"iceServers": [{"urls": ["stun:stun.l.google.com:19302"]}]},
-        media_stream_constraints={"video":{
-                "width": {"ideal": 960, "min": 640},
-                "height": {"ideal": 540, "min": 480},
-                "frameRate": {"ideal": 24, "max": 24},},
+        media_stream_constraints={
+            "video": {
+                "width": {"ideal": 640, "max": 640},
+                "height": {"ideal": 480, "max": 480},
+                "frameRate": {"ideal": 24, "max": 24},
+            },
             "audio": False,
         },
         translations={
@@ -61,14 +63,20 @@ if processor is not None:
     if clear_clicked:
         processor.clear_canvas()
 
-with col_controls:
-    st.divider()
+
+@st.fragment(run_every=0.5)
+def render_live_status(active_processor):
     st.subheader("Estado en tiempo real")
-    if processor is not None:
-        st.write(f"**Último gesto:** `{processor.get_last_gesture()}`")
+    if active_processor is not None:
+        st.write(f"**Último gesto:** `{active_processor.get_last_gesture()}`")
         st.write(
-            f"**Estado del lienzo:** {'Con trazos' if processor.has_drawings() else 'Vacío'}"
+            f"**Estado del lienzo:** {'Con trazos' if active_processor.has_drawings() else 'Vacío'}"
         )
     else:
         st.write("**Último gesto:** `Esperando cámara...`")
         st.write("**Estado del lienzo:** `Sin iniciar`")
+
+
+with col_controls:
+    st.divider()
+    render_live_status(processor)
