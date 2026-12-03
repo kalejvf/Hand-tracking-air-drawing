@@ -4,6 +4,14 @@ Aplicación que detecta tu mano con la cámara web y te permite **dibujar en
 el aire**: el trazo queda flotando sobre el video en tiempo real. Está hecha
 con **Python + MediaPipe + Streamlit + streamlit-webrtc**.
 
+## Integrantes y responsabilidades
+
+| Integrante | Responsabilidad | Archivos | Rama |
+|---|---|---|---|
+| Vanessa Serratos | Detección de manos y landmarks. Módulo que recibe un frame y devuelve landmarks + frame anotado. | `hand_tracker.py` | `feature/hand-tracker` |
+| Azul Chagoya | Lógica de gestos, lógica del lienzo y pruebas. Clasificación de gestos, manejo del lienzo y pruebas unitarias. | `gesture_logic.py`, `drawing_logic.py`, `tests/` | `feature/gesture-drawing-logic` |
+| Anette Moya | Interfaz Streamlit, WebRTC, visualización e integración. Aplicación interactiva en el navegador. | `app.py`, `webrtc_processor.py`, `visualization.py` | `feature/streamlit-interface` |
+
 ## Gestos
 
 | Gesto | Acción |
@@ -21,6 +29,9 @@ el lienzo y descargar el dibujo en PNG.
 - **Python 3.11** (recomendado; MediaPipe no tiene wheels para 3.13+).
 - Cámara web.
 - Navegador moderno (Chrome, Edge o Firefox).
+- Dependencias de Python (ver [`requirements.txt`](requirements.txt)):
+  `streamlit`, `streamlit-webrtc`, `opencv-python`, `mediapipe`, `numpy` y
+  `pytest` para las pruebas.
 
 ## Instalación
 
@@ -40,7 +51,7 @@ Se abre en `http://localhost:8501`. Pulsa **INICIAR** y acepta el permiso de
 cámara del navegador.
 
 > Si el puerto 8501 está ocupado por una instancia vieja, usa
-> `streamlit run app.py --server.port 8502` o cierra la otra ventana.
+> `streamlit run app.py --server.port 8503` o cierra la otra ventana.
 
 ### Prueba sin Streamlit
 
@@ -79,6 +90,37 @@ Puntos clave:
   sobre el frame, por eso el dibujo no tapa la mano.
 - El frame se refleja (modo espejo) para que dibujar resulte natural.
 
+## Funciones implementadas
+
+- Detección de una mano en tiempo real con MediaPipe (21 landmarks, modelo
+  ligero `model_complexity=0`).
+- Dibujo activado con el dedo índice y **suavizado** del trazo para reducir el
+  temblor de la mano.
+- Borrado con el gesto de victoria y botón **Limpiar lienzo**.
+- Pausa automática del pincel con palma abierta o puño.
+- Color del trazo (7 opciones), grosor (1–30) y nivel de suavizado (0–0.9).
+- Modo espejo y opción de mostrar u ocultar el esqueleto de la mano.
+- HUD dentro del video con el gesto actual y los FPS.
+- Panel de estado en vivo (se actualiza cada 0.5 s) con gesto, modo, FPS,
+  número de trazos y estado del lienzo.
+- Descarga del dibujo como **PNG con fondo blanco**.
+- Programa de prueba local sin Streamlit: `probar_camara.py`.
+- 19 pruebas automatizadas (`pytest`).
+
+## Limitaciones conocidas
+
+- Trabaja con **una sola mano** a la vez (`max_num_hands=1`).
+- Necesita buena iluminación y que la mano se vea completa dentro del encuadre.
+- La clasificación de gestos usa geometría simple en 2D: si la mano está muy
+  girada o inclinada puede confundir el índice con la victoria o la palma.
+- El dibujo vive en memoria de la sesión: al recargar la página o detener la
+  cámara se pierde (conviene descargarlo en PNG).
+- No incluye deshacer/rehacer ni guardado de proyectos.
+- El borrador usa un radio fijo (no ajustable desde la interfaz).
+- WebRTC requiere `localhost` o HTTPS para acceder a la cámara.
+- Rendimiento aproximado de 20–30 FPS en CPU, sin uso de GPU.
+- MediaPipe no se instala en Python 3.13 o superior.
+
 ## Estructura del proyecto
 
 ```
@@ -109,7 +151,7 @@ con landmarks simulados y la construcción de la página de Streamlit.
 - **Se ve negro o no pasa nada al pulsar INICIAR**: revisa que el navegador
   tenga permiso de cámara y que estés en `localhost` (WebRTC exige contexto
   seguro; `localhost` cuenta como seguro).
-- **El puerto está ocupado**: `streamlit run app.py --server.port 8502`.
+- **El puerto está ocupado**: `streamlit run app.py --server.port 8503`.
 - **Va lento**: baja la resolución a 480p, cierra otras apps y no uses
   `--server.runOnSave`. Con `model_complexity=0` MediaPipe ya usa el modelo
   ligero.
