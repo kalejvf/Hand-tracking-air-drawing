@@ -71,14 +71,18 @@ Para publicar la app gratis desde GitHub:
 2. **Create app** → **Deploy a public app from GitHub**.
 3. Elige el repositorio `kalejvf/Hand-tracking-air-drawing`, rama `main` y
    archivo principal `app.py`.
-4. En **Advanced settings** deja Python 3.11 (también está en `runtime.txt`).
+4. En **Advanced settings** elige **Python 3.11**. Ojo: Community Cloud
+   **ignora** `runtime.txt`; la versión solo se elige en ese diálogo y no se
+   puede cambiar después (si ya desplegaste con otra, hay que borrar la app
+   y volver a crearla).
 5. Pulsa **Deploy**. La app queda en una URL del tipo
    `https://hand-tracking-air-drawing.streamlit.app`.
 
 Detalles del despliegue:
 
 - `packages.txt` instala `libgl1`, que OpenCV necesita en Linux.
-- `runtime.txt` fija Python 3.11 porque MediaPipe no tiene wheels para 3.13+.
+- MediaPipe necesita Python 3.11 o 3.12; con 3.13 o 3.14 no hay wheels y el
+  despliegue falla.
 - **Cámara en la nube:** Streamlit Community Cloud puede necesitar un servidor
   TURN para que el video conecte. La app acepta estas credenciales como
   secrets (App settings → Secrets):
