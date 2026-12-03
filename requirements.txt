@@ -1,6 +1,9 @@
-streamlit
-streamlit-webrtc
-opencv-python
-mediapipe
-numpy
-pytest 
+# Dependencias del proyecto
+# Probado con Python 3.11 (MediaPipe no publica wheels para 3.13+).
+
+streamlit>=1.36
+streamlit-webrtc>=0.47
+opencv-python>=4.8
+mediapipe>=0.10.9
+numpy>=1.24
+pytest>=7.4

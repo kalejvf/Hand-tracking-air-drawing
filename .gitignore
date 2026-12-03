@@ -3,12 +3,16 @@
 .venv_air/
 venv/
 .venv/
+env/
 
 # Cachés de Python y pruebas
 __pycache__/
 *.py[cod]
 *.pyc
 .pytest_cache/
+
+# Configuración local de Streamlit
+.streamlit/
 
 # Archivos de video y del sistema
 *.mp4
