@@ -10,9 +10,9 @@ __pycache__/
 *.pyc
 .pytest_cache/
 
-# Archivos de video o temporales del sistema
+# Archivos de video y del sistema
 *.mp4
 .DS_Store
 
-# Configuración local del editor (opcional: quítalo si quieres compartir ajustes de VS Code)
+# Ajustes locales del editor
 .vscode/
