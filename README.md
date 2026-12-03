@@ -63,6 +63,42 @@ python probar_camara.py
 
 Usa el mismo procesador que la app, así que si ahí dibuja, en la web también.
 
+## Despliegue en Streamlit Community Cloud
+
+Para publicar la app gratis desde GitHub:
+
+1. Entra a <https://share.streamlit.io> e inicia sesión con GitHub.
+2. **Create app** → **Deploy a public app from GitHub**.
+3. Elige el repositorio `kalejvf/Hand-tracking-air-drawing`, rama `main` y
+   archivo principal `app.py`.
+4. En **Advanced settings** deja Python 3.11 (también está en `runtime.txt`).
+5. Pulsa **Deploy**. La app queda en una URL del tipo
+   `https://hand-tracking-air-drawing.streamlit.app`.
+
+Detalles del despliegue:
+
+- `packages.txt` instala `libgl1`, que OpenCV necesita en Linux.
+- `runtime.txt` fija Python 3.11 porque MediaPipe no tiene wheels para 3.13+.
+- **Cámara en la nube:** Streamlit Community Cloud puede necesitar un servidor
+  TURN para que el video conecte. La app acepta estas credenciales como
+  secrets (App settings → Secrets):
+
+  ```toml
+  TURN_URL = "turn:..."
+  TURN_USERNAME = "..."
+  TURN_PASSWORD = "..."
+  ```
+
+  Si usas Cloudflare Realtime TURN, basta con:
+
+  ```toml
+  CLOUDFLARE_TURN_KEY_ID = "..."
+  CLOUDFLARE_TURN_KEY_API_TOKEN = "..."
+  ```
+
+  `streamlit-webrtc` las detecta automáticamente. En local no hace falta
+  TURN: se usa el STUN de Google.
+
 ## Cómo funciona
 
 ```

@@ -7,6 +7,8 @@ Ejecutar con::
 
 from __future__ import annotations
 
+import os
+
 import streamlit as st
 from streamlit_webrtc import webrtc_streamer
 
@@ -41,6 +43,44 @@ TRANSLATIONS = {
     "turn_camera_off": "Apagar cámara",
 }
 
+
+def _rtc_configuration():
+    """Configuración STUN/TURN para WebRTC.
+
+    En local basta con STUN. En la nube (Streamlit Community Cloud) suele
+    hacer falta un TURN; se toma de los secrets/secretos o variables de
+    entorno ``TURN_URL``, ``TURN_USERNAME`` y ``TURN_PASSWORD``.
+
+    Si existen las credenciales de Cloudflare Realtime TURN o Twilio,
+    ``streamlit-webrtc`` las detecta solas y se deja ``None``.
+    """
+    if os.getenv("CLOUDFLARE_TURN_KEY_ID") or os.getenv("TWILIO_ACCOUNT_SID"):
+        return None
+
+    turn_url = os.getenv("TURN_URL", "")
+    turn_username = os.getenv("TURN_USERNAME", "")
+    turn_password = os.getenv("TURN_PASSWORD", "")
+
+    try:
+        turn_url = st.secrets.get("TURN_URL", turn_url)
+        turn_username = st.secrets.get("TURN_USERNAME", turn_username)
+        turn_password = st.secrets.get("TURN_PASSWORD", turn_password)
+    except Exception:
+        # Sin archivo de secrets (por ejemplo en local) se usa el entorno.
+        pass
+
+    ice_servers = [{"urls": ["stun:stun.l.google.com:19302"]}]
+    if turn_url and turn_username and turn_password:
+        ice_servers.append(
+            {
+                "urls": turn_url,
+                "username": turn_username,
+                "credential": turn_password,
+            }
+        )
+    return {"iceServers": ice_servers}
+
+
 st.title("🖐️ Dibujo en el Aire con Seguimiento de Mano")
 st.caption(
     "Dibuja frente a la cámara usando el dedo índice. "
@@ -71,7 +111,7 @@ with col_video:
     ctx = webrtc_streamer(
         key="air-drawing-stream",
         video_processor_factory=HandProcessor,
-        rtc_configuration={"iceServers": [{"urls": ["stun:stun.l.google.com:19302"]}]},
+        rtc_configuration=_rtc_configuration(),
         media_stream_constraints={
             "video": {
                 "width": {"ideal": 640, "max": 640},
