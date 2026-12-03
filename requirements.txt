@@ -3,7 +3,13 @@
 
 streamlit>=1.36
 streamlit-webrtc>=0.47
-opencv-python>=4.8
-mediapipe>=0.10.9
-numpy>=1.24
+
+# MediaPipe 0.10.9 es la última que mantiene mp.solutions.hands, que es la API
+# que usa hand_tracker.py. Las versiones nuevas la eliminaron.
+mediapipe==0.10.9
+
+# OpenCV con soporte para NumPy 1.x (MediaPipe 0.10.9 está compilada para esa ABI).
+opencv-contrib-python==4.10.0.84
+numpy<2
+
 pytest>=7.4
